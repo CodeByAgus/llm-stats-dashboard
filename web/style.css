@@ -1,8 +1,43 @@
 :root {
   color-scheme: light;
   font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-  color: #1f2937;
-  background: #f4f7fb;
+  /* Se oscurecen texto y pestaña activa para conservar el contraste sobre el cristal. */
+  --texto-principal: #00151a;
+  --texto-secundario: #001820;
+  --acento-principal: #2fc7b0;
+  --acento-secundario: #2b7fd6;
+  --fondo-gradiente:
+    radial-gradient(circle at 100% 100%, rgb(30 95 168 / 45%), transparent 35%),
+    linear-gradient(135deg, #7fe0d0 0%, #3a9bd9 100%);
+  --fondo-cristal: rgb(255 255 255 / 25%);
+  --borde-cristal: rgb(255 255 255 / 45%);
+  --sombra-cristal: 0 8px 32px rgb(15 42 51 / 12%), inset 0 1px 0 rgb(255 255 255 / 50%);
+  --fondo-respaldo-cristal: rgb(255 255 255 / 85%);
+  --fondo-pestana: rgb(255 255 255 / 30%);
+  --fondo-pestana-activa: linear-gradient(135deg, #1f8076, #256bb3);
+  --fondo-cabecera-tabla: rgb(255 255 255 / 35%);
+  --fondo-fila-hover: rgb(255 255 255 / 20%);
+  --borde-tabla: rgb(255 255 255 / 35%);
+  --borde-placeholder: rgb(255 255 255 / 65%);
+  color: var(--texto-principal);
+  background: var(--fondo-gradiente);
+}
+
+body.dark {
+  color-scheme: dark;
+  --texto-principal: #e8f5f6;
+  --texto-secundario: #b4d0d5;
+  --fondo-gradiente: linear-gradient(135deg, #0b2540 0%, #0f4a4a 100%);
+  --fondo-cristal: rgb(15 40 50 / 45%);
+  --borde-cristal: rgb(255 255 255 / 12%);
+  --sombra-cristal: 0 8px 32px rgb(0 0 0 / 20%), inset 0 1px 0 rgb(255 255 255 / 8%);
+  --fondo-respaldo-cristal: rgb(15 40 50 / 85%);
+  --fondo-pestana: rgb(15 40 50 / 35%);
+  --fondo-pestana-activa: linear-gradient(135deg, #1f8076, #256bb3);
+  --fondo-cabecera-tabla: rgb(255 255 255 / 8%);
+  --fondo-fila-hover: rgb(255 255 255 / 8%);
+  --borde-tabla: rgb(255 255 255 / 12%);
+  --borde-placeholder: rgb(255 255 255 / 25%);
 }
 
 * {
@@ -10,8 +45,12 @@
 }
 
 body {
-  margin: 0;
   min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  color: var(--texto-principal);
+  background: var(--fondo-gradiente);
+  background-attachment: fixed;
 }
 
 .encabezado,
@@ -30,7 +69,7 @@ main {
 
 .sobretitulo {
   margin: 0 0 8px;
-  color: #2563eb;
+  color: var(--texto-secundario);
   font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.12em;
@@ -50,13 +89,13 @@ h1 {
 .subtitulo,
 .encabezado-seccion p {
   margin-bottom: 0;
-  color: #64748b;
+  color: var(--texto-secundario);
 }
 
 .estado {
   max-width: 320px;
   margin: 0;
-  color: #475569;
+  color: var(--texto-secundario);
   font-size: 0.9rem;
   text-align: right;
 }
@@ -69,21 +108,50 @@ h1 {
   padding-bottom: 4px;
 }
 
+.pestana,
+.boton-icono,
+.icon-button,
+select {
+  border: 1px solid var(--borde-cristal);
+  border-radius: 14px;
+  color: var(--texto-principal);
+  background: var(--fondo-pestana);
+  box-shadow: var(--sombra-cristal);
+  backdrop-filter: blur(16px) saturate(160%);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  font: inherit;
+}
+
 .pestana {
   flex: 0 0 auto;
   padding: 10px 16px;
-  border: 1px solid #dbe3ef;
   border-radius: 999px;
-  color: #475569;
-  background: #fff;
-  font: inherit;
   cursor: pointer;
 }
 
 .pestana.activa {
-  border-color: #2563eb;
+  border-color: transparent;
   color: #fff;
-  background: #2563eb;
+  background: var(--fondo-pestana-activa);
+}
+
+.pestana:focus-visible,
+.boton-icono:focus-visible,
+.icon-button:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--acento-secundario);
+  outline-offset: 2px;
+}
+
+.boton-icono,
+.icon-button,
+select {
+  padding: 9px 12px;
+}
+
+.boton-icono,
+.icon-button {
+  cursor: pointer;
 }
 
 .kpis {
@@ -93,11 +161,19 @@ h1 {
   margin-bottom: 16px;
 }
 
-.tarjeta {
-  border: 1px solid #e2e8f0;
-  border-radius: 14px;
-  background: #fff;
-  box-shadow: 0 3px 12px rgb(15 23 42 / 4%);
+.card,
+.kpi,
+.chat,
+aside,
+.tarjeta,
+.seccion,
+table {
+  border: 1px solid var(--borde-cristal);
+  border-radius: 20px;
+  background: var(--fondo-cristal);
+  box-shadow: var(--sombra-cristal);
+  backdrop-filter: blur(16px) saturate(160%);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
 }
 
 .kpi {
@@ -106,7 +182,7 @@ h1 {
 
 .kpi h2 {
   margin-bottom: 8px;
-  color: #64748b;
+  color: var(--texto-secundario);
   font-size: 0.9rem;
   font-weight: 600;
 }
@@ -135,9 +211,9 @@ h1 {
   display: grid;
   min-height: 240px;
   place-items: center;
-  border: 1px dashed #cbd5e1;
+  border: 1px dashed var(--borde-placeholder);
   border-radius: 10px;
-  color: #64748b;
+  color: var(--texto-secundario);
   text-align: center;
 }
 
@@ -151,20 +227,28 @@ h1 {
 
 table {
   width: 100%;
-  border-collapse: collapse;
+  border-spacing: 0;
+  overflow: hidden;
   text-align: left;
 }
 
 th,
 td {
   padding: 13px 12px;
-  border-bottom: 1px solid #e2e8f0;
+  border-bottom: 1px solid var(--borde-tabla);
   white-space: nowrap;
 }
 
 th {
-  color: #475569;
+  color: var(--texto-principal);
+  background: var(--fondo-cabecera-tabla);
+  backdrop-filter: blur(16px) saturate(160%);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
   font-size: 0.82rem;
+}
+
+tbody tr:hover {
+  background: var(--fondo-fila-hover);
 }
 
 td {
@@ -173,8 +257,26 @@ td {
 
 .fila-vacia {
   padding: 28px 12px;
-  color: #64748b;
+  color: var(--texto-secundario);
   text-align: center;
+}
+
+/* En navegadores sin desenfoque, conserva superficies opacas y legibles. */
+@supports not ((backdrop-filter: blur(16px)) or (-webkit-backdrop-filter: blur(16px))) {
+  .pestana,
+  .boton-icono,
+  .icon-button,
+  select,
+  .card,
+  .kpi,
+  .chat,
+  aside,
+  .tarjeta,
+  .seccion,
+  table,
+  th {
+    background: var(--fondo-respaldo-cristal);
+  }
 }
 
 @media (max-width: 680px) {
