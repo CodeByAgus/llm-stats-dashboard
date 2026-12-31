@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Dashboard de estadísticas de modelos de lenguaje y modalidades de IA.">
+  <title>LLM Stats Dashboard</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <header class="encabezado">
+    <div>
+      <p class="sobretitulo">LLM STATS</p>
+      <h1>Dashboard de modelos</h1>
+      <p class="subtitulo">Comparativa de modelos y modalidades de inteligencia artificial.</p>
+    </div>
+    <p id="estado-carga" class="estado" role="status" aria-live="polite">Preparando dashboard; conexión con Supabase pendiente.</p>
+  </header>
+
+  <main>
+    <nav class="pestanas" aria-label="Modalidades">
+      <button type="button" class="pestana activa" aria-current="page">Lenguaje</button>
+      <button type="button" class="pestana">Imagen</button>
+      <button type="button" class="pestana">Video</button>
+      <button type="button" class="pestana">Texto a voz</button>
+      <button type="button" class="pestana">Voz a texto</button>
+    </nav>
+
+    <section class="kpis" aria-label="Indicadores">
+      <article class="tarjeta kpi">
+        <h2>Modelos</h2>
+        <p id="kpi-modelos">—</p>
+      </article>
+      <article class="tarjeta kpi">
+        <h2>Mejor puntuación</h2>
+        <p id="kpi-puntuacion">—</p>
+      </article>
+      <article class="tarjeta kpi">
+        <h2>Última actualización</h2>
+        <p id="kpi-actualizacion">—</p>
+      </article>
+    </section>
+
+    <section class="tarjeta seccion" aria-labelledby="titulo-grafico">
+      <div class="encabezado-seccion">
+        <div>
+          <h2 id="titulo-grafico">Top 10 modelos</h2>
+          <p>Comparación por puntuación.</p>
+        </div>
+      </div>
+      <div id="grafico-top-10" class="contenedor-grafico" role="img" aria-label="Gráfico de los diez modelos mejor puntuados">
+        <p>El gráfico aparecerá aquí cuando se implemente la carga de datos.</p>
+      </div>
+    </section>
+
+    <section class="tarjeta seccion" aria-labelledby="titulo-tabla">
+      <div class="encabezado-seccion">
+        <div>
+          <h2 id="titulo-tabla">Modelos</h2>
+          <p>Detalle de los modelos de la modalidad seleccionada.</p>
+        </div>
+      </div>
+      <div class="envoltura-tabla">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Modelo</th>
+              <th scope="col">Proveedor</th>
+              <th scope="col">Puntuación</th>
+              <th scope="col">Precio de entrada</th>
+              <th scope="col">Precio de salida</th>
+            </tr>
+          </thead>
+          <tbody id="tabla-modelos">
+            <tr>
+              <td colspan="5" class="fila-vacia">Los datos aparecerán aquí al conectar Supabase.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="./config.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
