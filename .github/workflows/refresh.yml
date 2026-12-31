@@ -1,0 +1,35 @@
+name: Actualizar dataset de Supabase
+
+on:
+  schedule:
+    - cron: "0 9 1,15 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: actualizar-dataset
+  cancel-in-progress: false
+
+jobs:
+  actualizar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar el repositorio
+        uses: actions/checkout@v4
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Instalar dependencias
+        run: python -m pip install requests pandas pytest
+      - name: Ejecutar pruebas
+        run: python -m pytest tests -q
+      - name: Generar dataset
+        run: python Scripts/fetch_llmstats.py
+      - name: Publicar dataset en Supabase
+        env:
+          SUPABASE_URL: https://azpbfeohyzhkaxbskdst.supabase.co
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+        run: python Scripts/upload_supabase.py
