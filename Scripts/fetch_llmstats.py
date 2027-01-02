@@ -19,10 +19,10 @@ URL_API = "https://api.zeroeval.com"
 
 # Arenas (modalidades). Embeddings no tiene ranking útil, así que no se incluye.
 ARENAS = {
-    "image-generation": [("text-to-image", "Text → Image"), ("image-to-image", "Image → Image")],
-    "video-generation": [("text-to-video", "Text → Video"), ("image-to-video", "Image → Video")],
-    "text-to-speech":   [("text-to-speech", "Text → Speech")],
-    "speech-to-text":   [("speech-to-text", "Speech → Text")],
+    "image-generation": [("text-to-image", "Text  Image"), ("image-to-image", "Image  Image")],
+    "video-generation": [("text-to-video", "Text  Video"), ("image-to-video", "Image  Video")],
+    "text-to-speech":   [("text-to-speech", "Text  Speech")],
+    "speech-to-text":   [("speech-to-text", "Speech  Text")],
 }
 NOMBRE_MODALIDAD = {
     "image-generation": "Image Generation",
@@ -38,6 +38,16 @@ COLUMNAS_CSV = [
     "context_window", "is_open_source", "release_date",
 ]
 CAMPOS_MODELO = ("name", "organization", "overall_score", "input_price", "output_price")
+COLUMNAS_LLM_DB = [
+    "model_id", "type", "model", "provider", "score", "usd_input_1m", "usd_output_1m",
+    "mu", "sigma", "matches", "rank", "reasoning", "coding", "agent", "math", "vision",
+    "context_window", "is_open_source", "release_date", "updated_at",
+]
+COLUMNAS_ARENA_DB = [
+    "type", "arena", "arena_label", "model", "provider", "model_id", "rank", "score",
+    "mu", "sigma", "matches", "wins", "win_rate", "price_usd", "price_unit", "price_source",
+    "release_date", "is_open_source", "updated_at",
+]
 
 
 def numero(valor):
@@ -268,6 +278,118 @@ def guardar_archivos(resultado, tabla, carpeta_salida):
             raise
 
 
+def _valor_db(valor):
+    if pd.isna(valor):
+        return None
+    if hasattr(valor, "isoformat"):
+        return valor.isoformat().replace("+00:00", "Z")
+    if isinstance(valor, float) and valor.is_integer():
+        # conserva enteros como enteros cuando vienen de pandas
+        return int(valor)
+    return valor
+
+
+def filas_para_tabla(tabla, columnas):
+    filas = []
+    for registro in tabla[columnas].to_dict(orient="records"):
+        fila = {}
+        for clave, valor in registro.items():
+            valor_limpio = _valor_db(valor)
+            if clave in {"matches", "wins", "rank", "context_window"} and valor_limpio is not None:
+                fila[clave] = int(valor_limpio)
+            else:
+                fila[clave] = valor_limpio
+        filas.append(fila)
+    return filas
+
+
+def _supabase_headers(service_role_key, prefer=""):
+    headers = {
+        "apikey": service_role_key,
+        "Authorization": "Bearer " + service_role_key,
+        "Content-Type": "application/json",
+    }
+    if prefer:
+        headers["Prefer"] = prefer
+    return headers
+
+
+def _subir_lotes(url_base, tabla_nombre, filas, on_conflict, service_role_key, tamano_lote=500):
+    endpoint = url_base + "/rest/v1/" + tabla_nombre
+    for inicio in range(0, len(filas), tamano_lote):
+        lote = filas[inicio:inicio + tamano_lote]
+        respuesta = requests.post(
+            endpoint,
+            params={"on_conflict": on_conflict},
+            headers=_supabase_headers(
+                service_role_key,
+                prefer="resolution=merge-duplicates,return=minimal",
+            ),
+            data=json.dumps(lote, ensure_ascii=False),
+            timeout=60,
+        )
+        if not respuesta.ok:
+            raise RuntimeError(
+                "Error subiendo {} (lote {}): {} {}".format(
+                    tabla_nombre, inicio // tamano_lote + 1, respuesta.status_code, respuesta.text[:500]
+                )
+            )
+    print("Supabase:", tabla_nombre, "upsert", len(filas), "filas")
+
+
+def _borrar_anteriores(url_base, tabla_nombre, campo_fecha, fecha_generacion, service_role_key):
+    endpoint = url_base + "/rest/v1/" + tabla_nombre
+    respuesta = requests.delete(
+        endpoint,
+        params={campo_fecha: "lt." + fecha_generacion},
+        headers=_supabase_headers(service_role_key, prefer="return=minimal"),
+        timeout=60,
+    )
+    if not respuesta.ok:
+        raise RuntimeError(
+            "Error limpiando filas antiguas de {}: {} {}".format(
+                tabla_nombre, respuesta.status_code, respuesta.text[:500]
+            )
+        )
+    print("Supabase:", tabla_nombre, "limpieza de filas anteriores a", fecha_generacion)
+
+
+def subir_a_supabase(resultado, tabla, fecha_generacion):
+    url = (os.environ.get("SUPABASE_URL") or "").strip().rstrip("/")
+    service_role_key = (os.environ.get("SUPABASE_SERVICE_ROLE_KEY") or "").strip()
+    if not url or not service_role_key:
+        print("Supabase: omitido (faltan SUPABASE_URL o SUPABASE_SERVICE_ROLE_KEY).")
+        return
+
+    tabla_llm = tabla[tabla["type"] == "llm"].copy()
+    tabla_arena = tabla[tabla["type"] != "llm"].copy()
+
+    filas_llm = [f for f in filas_para_tabla(tabla_llm, COLUMNAS_LLM_DB) if f.get("model_id")]
+    filas_arena = [
+        f for f in filas_para_tabla(tabla_arena, COLUMNAS_ARENA_DB)
+        if f.get("type") and f.get("arena") and f.get("model_id")
+    ]
+    if len(filas_llm) != len(tabla_llm):
+        print("Aviso: se omitieron filas LLM sin model_id.")
+    if len(filas_arena) != len(tabla_arena):
+        print("Aviso: se omitieron filas de arena sin type/arena/model_id.")
+    filas_meta = [
+        {"key": "generated_at", "value": fecha_generacion, "updated_at": fecha_generacion},
+        {"key": "source", "value": resultado.get("source", ""), "updated_at": fecha_generacion},
+        {"key": "source_note", "value": resultado.get("source_note", ""), "updated_at": fecha_generacion},
+        {"key": "score_field", "value": resultado.get("score_field", ""), "updated_at": fecha_generacion},
+        {"key": "total_catalog_models", "value": str(resultado.get("total_catalog_models", "")), "updated_at": fecha_generacion},
+        {"key": "models_in_dataset", "value": str(resultado.get("models_in_dataset", "")), "updated_at": fecha_generacion},
+    ]
+
+    _subir_lotes(url, "llm_models", filas_llm, "model_id", service_role_key)
+    _subir_lotes(url, "arena_models", filas_arena, "type,arena,model_id", service_role_key)
+    _subir_lotes(url, "dataset_meta", filas_meta, "key", service_role_key)
+
+    _borrar_anteriores(url, "llm_models", "updated_at", fecha_generacion, service_role_key)
+    _borrar_anteriores(url, "arena_models", "updated_at", fecha_generacion, service_role_key)
+
+
 def main():
     # 1) BAJAR EL HTML DE LA PÁGINA
     print("Descargando", URL_PAGINA, "...")
@@ -449,6 +571,7 @@ def main():
 
     tabla = limpiar_datos(definir_datos(filas_llm, modalidades, fecha_generacion))
     guardar_archivos(resultado, tabla, CARPETA_SALIDA)
+    subir_a_supabase(resultado, tabla, fecha_generacion)
     print("Listo. Archivos guardados en", CARPETA_SALIDA)
 
 

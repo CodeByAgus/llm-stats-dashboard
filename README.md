@@ -1,14 +1,35 @@
-# llm-stats-dashboard
-Es un tablero que compara modelos de inteligencia artificial en un solo lugar. Muestra un ranking de modelos de lenguaje con su puntuación, precio, tamaño de memoria y capacidades, y también modelos de imagen, video y voz.
+﻿# llm-stats-dashboard
 
-## Actualización automática
+Tablero que compara modelos de inteligencia artificial en un solo lugar. Muestra un ranking de modelos de lenguaje con su puntuación, precio, tamaño de memoria y capacidades, y también modelos de imagen, video y voz.
 
-El flujo `.github/workflows/refresh.yml` descarga el dataset, ejecuta las pruebas y reemplaza los datos de Supabase de forma transaccional. Se ejecuta los días 1 y 15 de cada mes, o manualmente desde **Actions → Actualizar dataset de Supabase → Run workflow**.
+## Cómo funciona el pipeline
 
-Antes de ejecutarlo:
+1. **GitHub Actions** ejecuta `Scripts/fetch_llmstats.py` (`.github/workflows/update-data.yml`, manual o diario).
+2. El script descarga el dataset desde `llm-stats.com` / API pública de ZeroEval, genera archivos locales en `data/` y **sube los datos a Supabase** (`llm_models`, `arena_models`, `dataset_meta`).
+3. La web en `web/` lee directamente de Supabase (REST con clave publishable) y se despliega en GitHub Pages (`.github/workflows/pages.yml`).
 
-1. En Supabase, abre **SQL Editor** y ejecuta, en orden, `supabase/migrations/001_public_read.sql`, `002_arena_models.sql` y `003_replace_dataset.sql`.
-2. En GitHub, abre **Settings → Secrets and variables → Actions** y crea el secreto `SUPABASE_SECRET_KEY` con una clave secreta de servidor nueva. No la pongas en `web/` ni en el repositorio.
-3. En **Settings → Pages**, selecciona **GitHub Actions** como fuente. El flujo `pages.yml` publica `web/` cuando se actualiza `main`.
+## Configuración necesaria (una sola vez)
 
-La web usa la clave pública `publishable/anon` de `web/config.js`; las lecturas públicas dependen de las políticas RLS de la primera migración. La clave secreta de Actions se usa únicamente para cargar el dataset.
+### Supabase
+1. Ejecuta la migración `supabase/migrations/003_pipeline_schema.sql` en el SQL Editor de tu proyecto Supabase (crea tablas, constraints de upsert y políticas de lectura pública).
+2. En GitHub > Settings > Secrets and variables > Actions, crea estos secretos:
+   - `SUPABASE_URL`: URL del proyecto (ej. `https://<project-ref>.supabase.co`)
+   - `SUPABASE_SERVICE_ROLE_KEY`: service role key (solo en GitHub Secrets; **nunca** en frontend).
+
+### Web
+- `web/config.js` ya usa la URL y la clave *publishable/anon* (solo lectura). No uses la service role en el frontend.
+
+## Ejecución manual
+
+- Local (solo genera `data/` si no hay secretos de Supabase):
+  ```bash
+  pip install -r requirements.txt
+  python Scripts/fetch_llmstats.py
+  ```
+- Local con carga a Supabase:
+  ```bash
+  export SUPABASE_URL="https://<project-ref>.supabase.co"
+  export SUPABASE_SERVICE_ROLE_KEY="<service-role-key>"
+  python Scripts/fetch_llmstats.py
+  ```
+- GitHub Actions: pestaña **Actions** > **Actualizar dataset** > **Run workflow**.
