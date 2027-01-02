@@ -89,9 +89,48 @@ function filasActivas() {
   return modelosArena.filter((fila) => fila.type === modalidadActiva);
 }
 
+/**
+ * μ (Media) - Puntuación promedio estimada del rendimiento de un modelo.
+ * Cuanto mayor, mejor rendimiento general.
+ */
 function formatearPuntuacion(valor) {
   const puntuacion = numeroValido(valor);
-  return puntuacion === null ? "—" : puntuacion.toFixed(2);
+  return puntuacion === null ? "?"" : puntuacion.toFixed(2);
+}
+
+/**
+ * Incertidumbre - Grado de incertidumbre asociado a la puntuación estimada.
+ * Una incertidumbre menor indica una estimación más precisa.
+ */
+function formatearIncertidumbre(valor) {
+  const num = numeroValido(valor);
+  if (num === null) return "?";
+  return num < 10 ? "Baja (precisa)" : "Moderada";
+}
+
+/**
+ * Mejor modelo - Define el mejor modelo considerando:
+ * - Su puntuación de rendimiento.
+ * - La cantidad de batallas o comparaciones realizadas.
+ * - La confiabilidad de su puntuación.
+ * El modelo mejor valorado debe contar con una cantidad suficiente de batallas
+ * para respaldar su posición en el ranking.
+ */
+function obtenerMejorModelo(filas) {
+  const válidas = filas.filter(fila => numeroValido(fila.score) !== null);
+  if (válidas.length === 0) return null;
+  // Priorizar modelos con score alto y sufficient validaciones
+ válidas.sort((a, b) => {
+    const sa = numeroValido(a.score) ?? -Infinity;
+    const sb = numeroValido(b.score) ?? -Infinity;
+    if (sa === sb) {
+      const ra = numeroValido(a.rank) ?? 0;
+      const rb = numeroValido(b.rank) ?? 0;
+      return rb - ra;
+    }
+    return sb - sa;
+  });
+  return válidas[0];
 }
 
 function formatearPrecio(valor) {

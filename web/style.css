@@ -170,10 +170,17 @@ aside,
 table {
   border: 1px solid var(--borde-cristal);
   border-radius: 20px;
-  background: var(--fondo-cristal);
+  background: var(--fondo-respaldo-cristal);
   box-shadow: var(--sombra-cristal);
   backdrop-filter: blur(16px) saturate(160%);
   -webkit-backdrop-filter: blur(16px) saturate(160%);
+}
+
+/* Fondo sólido para modo oscuro - elimina transparencia del chat */
+@media (prefers-color-scheme: dark) {
+  .chat {
+    background: #0f4a4a;
+  }
 }
 
 .kpi {
