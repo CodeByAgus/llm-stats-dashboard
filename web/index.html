@@ -5,81 +5,211 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Dashboard de estadísticas de modelos de lenguaje y modalidades de IA.">
   <title>LLM Stats Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./style.css">
 </head>
 <body>
-  <header class="encabezado">
-    <div>
-      <p class="sobretitulo">LLM STATS</p>
-      <h1>Dashboard de modelos</h1>
-      <p class="subtitulo">Comparativa de modelos y modalidades de inteligencia artificial.</p>
-    </div>
-    <p id="estado-carga" class="estado" role="status" aria-live="polite">Preparando dashboard; conexión con Supabase pendiente.</p>
-  </header>
-
-  <main>
-    <nav class="pestanas" aria-label="Modalidades">
-      <button type="button" class="pestana activa" aria-current="page">Lenguaje</button>
-      <button type="button" class="pestana">Imagen</button>
-      <button type="button" class="pestana">Video</button>
-      <button type="button" class="pestana">Texto a voz</button>
-      <button type="button" class="pestana">Voz a texto</button>
-    </nav>
-
-    <section class="kpis" aria-label="Indicadores">
-      <article class="tarjeta kpi">
-        <h2>Modelos</h2>
-        <p id="kpi-modelos">—</p>
-      </article>
-      <article class="tarjeta kpi">
-        <h2>Mejor puntuación</h2>
-        <p id="kpi-puntuacion">—</p>
-      </article>
-      <article class="tarjeta kpi">
-        <h2>Última actualización</h2>
-        <p id="kpi-actualizacion">—</p>
-      </article>
-    </section>
-
-    <section class="tarjeta seccion" aria-labelledby="titulo-grafico">
-      <div class="encabezado-seccion">
-        <div>
-          <h2 id="titulo-grafico">Top 10 modelos</h2>
-          <p>Comparación por puntuación.</p>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="marca">
+        <div class="marca-logo">AI</div>
+        <div class="marca-texto">
+          <span class="marca-titulo">LLM Stats</span>
+          <span class="marca-sub">Dashboard</span>
         </div>
       </div>
-      <div id="grafico-top-10" class="contenedor-grafico" role="img" aria-label="Gráfico de los diez modelos mejor puntuados">
-        <p>El gráfico aparecerá aquí cuando se implemente la carga de datos.</p>
-      </div>
-    </section>
 
-    <section class="tarjeta seccion" aria-labelledby="titulo-tabla">
-      <div class="encabezado-seccion">
+      <nav class="nav" aria-label="Modalidades">
+        <p class="nav-titulo">Modalidades</p>
+        <button type="button" class="nav-item activo" data-tipo="llm">
+          <span class="nav-dot" style="background:#3B82F6"></span>Lenguaje
+        </button>
+        <button type="button" class="nav-item" data-tipo="image-generation">
+          <span class="nav-dot" style="background:#8B5CF6"></span>Imagen
+        </button>
+        <button type="button" class="nav-item" data-tipo="video-generation">
+          <span class="nav-dot" style="background:#10B981"></span>Video
+        </button>
+        <button type="button" class="nav-item" data-tipo="text-to-speech">
+          <span class="nav-dot" style="background:#F59E0B"></span>Texto a voz
+        </button>
+        <button type="button" class="nav-item" data-tipo="speech-to-text">
+          <span class="nav-dot" style="background:#EC4899"></span>Voz a texto
+        </button>
+      </nav>
+
+      <div class="sidebar-pie">
+        <span class="sidebar-note">Datos en vivo vía Supabase</span>
+      </div>
+    </aside>
+
+    <main class="contenido">
+      <header class="encabezado">
         <div>
-          <h2 id="titulo-tabla">Modelos</h2>
-          <p>Detalle de los modelos de la modalidad seleccionada.</p>
+          <p class="sobretitulo">LLM STATS</p>
+          <h1 id="titulo-modalidad">Modelos de lenguaje</h1>
+          <p class="subtitulo" id="subtitulo-modalidad">Ranking y comparación de modelos de IA.</p>
         </div>
+        <p id="estado-carga" class="estado" role="status" aria-live="polite">Conectando con Supabase...</p>
+      </header>
+
+      <section class="kpis" aria-label="Indicadores">
+        <article class="tarjeta kpi">
+          <span class="kpi-icono" style="background:rgba(59,130,246,.15);color:#3B82F6">Σ</span>
+          <div>
+            <h2>Modelos</h2>
+            <p id="kpi-modelos">-</p>
+          </div>
+        </article>
+        <article class="tarjeta kpi">
+          <span class="kpi-icono" style="background:rgba(139,92,246,.15);color:#8B5CF6">★</span>
+          <div>
+            <h2>Mejor puntuación</h2>
+            <p id="kpi-puntuacion">-</p>
+          </div>
+        </article>
+        <article class="tarjeta kpi">
+          <span class="kpi-icono" style="background:rgba(16,185,129,.15);color:#10B981">✓</span>
+          <div>
+            <h2>Mejor modelo</h2>
+            <p id="kpi-mejor-modelo" class="kpi-nombre">-</p>
+          </div>
+        </article>
+        <article class="tarjeta kpi">
+          <span class="kpi-icono" style="background:rgba(245,158,11,.15);color:#F59E0B">⏱</span>
+          <div>
+            <h2>Última actualización</h2>
+            <p id="kpi-actualizacion" class="kpi-fecha">-</p>
+          </div>
+        </article>
+      </section>
+
+      <section class="grid-graficos">
+        <article class="tarjeta seccion">
+          <div class="encabezado-seccion">
+            <div>
+              <h2>Top 10 modelos</h2>
+              <p>Los diez modelos mejor puntuados de la modalidad seleccionada.</p>
+            </div>
+          </div>
+          <div id="grafico-top-10" class="grafico" role="img" aria-label="Gráfico de barras de los diez modelos mejor puntuados"></div>
+        </article>
+
+        <article class="tarjeta seccion" id="tarjeta-capacidades">
+          <div class="encabezado-seccion">
+            <div>
+              <h2>Capacidades LLM</h2>
+              <p>Distribución de modelos según su capacidad predominante.</p>
+            </div>
+          </div>
+          <div id="grafico-capacidades" class="grafico" role="img" aria-label="Gráfico de torta de capacidades predominantes"></div>
+        </article>
+      </section>
+
+      <section class="tarjeta seccion">
+        <div class="encabezado-seccion">
+          <div>
+            <h2>Calidad vs precio</h2>
+            <p>Relación entre el rendimiento y el costo de cada modelo.</p>
+          </div>
+        </div>
+        <div id="grafico-dispersion" class="grafico grafico-alto" role="img" aria-label="Gráfico de dispersión de calidad frente a precio"></div>
+      </section>
+
+      <section class="tarjeta seccion" aria-labelledby="titulo-tabla">
+        <div class="cabecera-tabla">
+          <div class="encabezado-seccion">
+            <div>
+              <h2 id="titulo-tabla">Modelos</h2>
+              <p>Detalle de los modelos de la modalidad seleccionada.</p>
+            </div>
+          </div>
+          <div class="filtros">
+            <input type="search" id="filtro-buscar" class="filtro" placeholder="Buscar modelo..." aria-label="Buscar modelo">
+            <select id="filtro-proveedor" class="filtro" aria-label="Filtrar por proveedor">
+              <option value="">Todos los proveedores</option>
+            </select>
+            <label class="filtro-check">
+              <input type="checkbox" id="filtro-open-source">
+              <span>Open Source</span>
+            </label>
+          </div>
+        </div>
+        <div class="envoltura-tabla">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Modelo</th>
+                <th scope="col">Proveedor</th>
+                <th scope="col">Puntuación</th>
+                <th scope="col" title="μ (Media): puntuación promedio estimada del rendimiento">μ (Media)</th>
+                <th scope="col" title="Incertidumbre (σ): un valor menor indica una estimación más precisa">Incertidumbre (σ)</th>
+                <th scope="col">Precio</th>
+                <th scope="col">Open Source</th>
+              </tr>
+            </thead>
+            <tbody id="tabla-modelos">
+              <tr>
+                <td colspan="7" class="fila-vacia">Los datos aparecerán al conectar con Supabase.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="tarjeta seccion" aria-labelledby="titulo-ayuda">
+        <div class="encabezado-seccion">
+          <div>
+            <h2 id="titulo-ayuda">Cómo leerlo</h2>
+          </div>
+        </div>
+        <div class="ayuda-grid">
+          <div class="ayuda-item">
+            <h3>μ (Media)</h3>
+            <p>Puntuación promedio estimada del rendimiento de un modelo. Cuanto mayor, mejor rendimiento general.</p>
+          </div>
+          <div class="ayuda-item">
+            <h3>Incertidumbre (σ)</h3>
+            <p>Grado de incertidumbre asociado a la puntuación estimada. Una incertidumbre menor indica una estimación más precisa.</p>
+          </div>
+          <div class="ayuda-item">
+            <h3>Mejor modelo</h3>
+            <p>Se elige por su puntuación de rendimiento, la cantidad de batallas o comparaciones realizadas y la confiabilidad de su puntuación. Debe contar con batallas suficientes para respaldar su posición.</p>
+          </div>
+          <div class="ayuda-item">
+            <h3>Calidad vs precio</h3>
+            <p>Arriba y a la izquierda: mejor relación calidad-precio. Arriba y a la derecha: modelos premium. Abajo y a la izquierda: alternativas económicas. Abajo y a la derecha: modelos menos competitivos.</p>
+          </div>
+          <div class="ayuda-item">
+            <h3>Capacidades LLM</h3>
+            <p>La capacidad predominante es la mejor puntuación relativa de cada modelo entre razonamiento, código, agentes, matemática y visión, normalizada para permitir comparaciones. Cada modelo conserva todas sus capacidades aunque se le asigne una principal.</p>
+          </div>
+          <div class="ayuda-item">
+            <h3>Open Source</h3>
+            <p>Indica si el modelo es de código abierto. Un modelo que únicamente publica sus pesos puede no considerarse Open Source.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <button type="button" id="chat-toggle" class="chat-fab" aria-controls="chat-panel" aria-expanded="false">Asistente</button>
+  <section id="chat-panel" class="chat-panel" aria-label="Asistente de IA" aria-hidden="true">
+    <header class="chat-header">
+      <div>
+        <strong>Asistente</strong>
+        <span>Pregunta sobre los modelos</span>
       </div>
-      <div class="envoltura-tabla">
-        <table>
-          <thead>
-            <tr>
-              <th scope="col">Modelo</th>
-              <th scope="col">Proveedor</th>
-              <th scope="col">Puntuación</th>
-              <th scope="col">Precio de entrada</th>
-              <th scope="col">Precio de salida</th>
-            </tr>
-          </thead>
-          <tbody id="tabla-modelos">
-            <tr>
-              <td colspan="5" class="fila-vacia">Los datos aparecerán aquí al conectar Supabase.</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-  </main>
+      <button type="button" id="chat-cerrar" class="chat-cerrar" aria-label="Cerrar chat">×</button>
+    </header>
+    <div id="chat-mensajes" class="chat-mensajes" aria-live="polite"></div>
+    <form id="chat-form" class="chat-form">
+      <input type="text" id="chat-input" class="chat-input" placeholder="Ej: mejor modelo, precio, open source..." autocomplete="off">
+      <button type="submit" class="chat-enviar">Enviar</button>
+    </form>
+  </section>
 
   <script src="./config.js"></script>
   <script src="./app.js"></script>
