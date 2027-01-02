@@ -24,6 +24,12 @@ jobs:
           python-version: "3.12"
       - name: Instalar dependencias
         run: python -m pip install requests pandas pytest
+      - name: Verificar secreto de Supabase
+        run: |
+          if [ -z "$SUPABASE_SECRET_KEY" ]; then
+            echo "Falta el secreto SUPABASE_SECRET_KEY en GitHub Actions."
+            exit 1
+          fi
       - name: Ejecutar pruebas
         run: python -m pytest tests -q
       - name: Generar dataset
