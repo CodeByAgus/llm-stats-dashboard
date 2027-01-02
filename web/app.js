@@ -791,6 +791,8 @@ function render() {
 
   const tarjetaCap = document.getElementById("tarjeta-capacidades");
   tarjetaCap.style.display = modalidadActiva === "llm" ? "" : "none";
+  const grid = document.querySelector(".grid-graficos");
+  if (grid) grid.style.gridTemplateColumns = modalidadActiva === "llm" ? "" : "1fr";
 }
 
 /* ===== Chat asistente ===== */
